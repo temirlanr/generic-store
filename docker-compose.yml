@@ -1,0 +1,166 @@
+# =============================================================
+# Root Docker Compose — orchestrates the entire Generic Store
+# Includes: all backend microservices + React frontend
+# PostgreSQL is expected to already be running on the host.
+# =============================================================
+# Usage:
+#   docker-compose up --build          # build & start everything
+#   docker-compose down                # stop all containers
+#   docker-compose logs -f api-gateway # tail gateway logs
+# =============================================================
+
+version: "3.9"
+
+services:
+  # ---------------------------------------------------------------
+  # PostgreSQL — single shared database server
+  # All three databases (auth_db, product_db, order_db) live here.
+  # The migration script is mounted into docker-entrypoint-initdb.d/
+  # so it runs automatically on first container startup.
+  # Data is persisted in the named volume "postgres-data".
+  # ---------------------------------------------------------------
+  postgres:
+    image: postgres:16
+    container_name: generic-store-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      # The entrypoint creates this default DB; our migration then
+      # creates auth_db / product_db / order_db on top.
+      POSTGRES_DB: postgres
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./backend/migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------
+  # Backend: Auth service (gRPC :50051)
+  # ---------------------------------------------------------------
+  auth-service:
+    build:
+      context: ./backend
+      dockerfile: services/auth/Dockerfile
+    container_name: generic-store-auth
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      AUTH_DB_NAME: auth_db
+      AUTH_SERVICE_PORT: "50051"
+      JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-key-change-me}
+    ports:
+      - "50051:50051"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------
+  # Backend: Product service (gRPC :50052)
+  # ---------------------------------------------------------------
+  product-service:
+    build:
+      context: ./backend
+      dockerfile: services/product/Dockerfile
+    container_name: generic-store-product
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      PRODUCT_DB_NAME: product_db
+      PRODUCT_SERVICE_PORT: "50052"
+    ports:
+      - "50052:50052"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------
+  # Backend: Order service (gRPC :50053)
+  # ---------------------------------------------------------------
+  order-service:
+    build:
+      context: ./backend
+      dockerfile: services/order/Dockerfile
+    container_name: generic-store-order
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      ORDER_DB_NAME: order_db
+      ORDER_SERVICE_PORT: "50053"
+    ports:
+      - "50053:50053"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------
+  # Backend: Ranking service — LTR placeholder (gRPC :50054)
+  # ---------------------------------------------------------------
+  ranking-service:
+    build:
+      context: ./backend
+      dockerfile: services/ranking/Dockerfile
+    container_name: generic-store-ranking
+    environment:
+      RANKING_SERVICE_PORT: "50054"
+    ports:
+      - "50054:50054"
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------
+  # Backend: API Gateway — REST→gRPC bridge (HTTP :8080)
+  # ---------------------------------------------------------------
+  api-gateway:
+    build:
+      context: ./backend
+      dockerfile: services/api-gateway/Dockerfile
+    container_name: generic-store-gateway
+    environment:
+      API_GATEWAY_PORT: "8080"
+      AUTH_SERVICE_ADDR: auth-service:50051
+      PRODUCT_SERVICE_ADDR: product-service:50052
+      ORDER_SERVICE_ADDR: order-service:50053
+      RANKING_SERVICE_ADDR: ranking-service:50054
+      JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-key-change-me}
+    ports:
+      - "8080:8080"
+    depends_on:
+      - auth-service
+      - product-service
+      - order-service
+      - ranking-service
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------
+  # Frontend: React app served by nginx (HTTP :3000)
+  # ---------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        REACT_APP_API_URL: http://localhost:8080
+    container_name: generic-store-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api-gateway
+    restart: unless-stopped
+
+volumes:
+  # Named volume so PostgreSQL data survives container restarts and rebuilds.
+  # To wipe the database and start fresh: docker compose down -v
+  postgres-data:

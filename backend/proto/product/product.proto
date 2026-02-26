@@ -1,0 +1,125 @@
+// product.proto defines the Product Catalog gRPC service.
+// This service manages the product inventory, supports CRUD operations,
+// and provides an endpoint to import data from the Kaggle retail dataset.
+syntax = "proto3";
+
+package product;
+
+// go_package specifies where the generated Go code will be placed
+option go_package = "generic-store/backend/proto/product";
+
+// Product represents a single item available for sale in the store.
+message Product {
+  int64 id = 1;           // Unique auto-incremented product identifier
+  string stock_code = 2;  // SKU/stock code (e.g., "85123A") from the dataset
+  string description = 3; // Human-readable product description
+  double price = 4;       // Unit price in GBP
+  int32 quantity = 5;     // Current available stock quantity
+  string category = 6;    // Product category for browsing/filtering
+  string created_at = 7;  // ISO 8601 timestamp when product was added
+  string updated_at = 8;  // ISO 8601 timestamp of last modification
+}
+
+// CreateProductRequest contains data needed to add a new product.
+// Only administrators can create products.
+message CreateProductRequest {
+  string stock_code = 1;  // SKU/stock code for the new product
+  string description = 2; // Product description
+  double price = 3;       // Unit price
+  int32 quantity = 4;     // Initial stock quantity
+  string category = 5;    // Product category
+}
+
+// CreateProductResponse wraps the newly created product.
+message CreateProductResponse {
+  Product product = 1; // The created product with assigned ID
+}
+
+// GetProductRequest retrieves a single product by its ID.
+message GetProductRequest {
+  int64 id = 1; // Product ID to look up
+}
+
+// GetProductResponse wraps the found product.
+message GetProductResponse {
+  Product product = 1; // The requested product
+}
+
+// ListProductsRequest fetches a paginated, searchable list of products.
+message ListProductsRequest {
+  int32 page = 1;      // Page number, starting from 1
+  int32 limit = 2;     // Maximum products per page
+  string search = 3;   // Optional text to search in descriptions
+  string category = 4; // Optional category filter
+}
+
+// ListProductsResponse contains a page of products and the total count.
+message ListProductsResponse {
+  repeated Product products = 1; // Products on the current page
+  int32 total = 2;               // Total products matching the filters
+}
+
+// UpdateProductRequest modifies an existing product's fields.
+// Only administrators can update products.
+message UpdateProductRequest {
+  int64 id = 1;           // ID of the product to update
+  string stock_code = 2;  // New stock code (or same if unchanged)
+  string description = 3; // New description
+  double price = 4;       // New price
+  int32 quantity = 5;     // New stock quantity
+  string category = 6;    // New category
+}
+
+// UpdateProductResponse wraps the updated product.
+message UpdateProductResponse {
+  Product product = 1; // Product after the update
+}
+
+// DeleteProductRequest removes a product from the catalog.
+// Only administrators can delete products.
+message DeleteProductRequest {
+  int64 id = 1; // ID of the product to remove
+}
+
+// DeleteProductResponse confirms whether deletion succeeded.
+message DeleteProductResponse {
+  bool success = 1; // True if the product was successfully deleted
+}
+
+// ImportDatasetRequest triggers parsing and import of the Kaggle .xlsx file.
+// The file should contain sheets "Year 2009-2010" and "Year 2010-2011"
+// with columns: Invoice, StockCode, Description, Quantity, InvoiceDate, Price, CustomerId, Country.
+// Only administrators can trigger imports.
+// Send the raw .xlsx bytes in file_data (preferred) or a server-side path in file_path.
+message ImportDatasetRequest {
+  string file_path = 1; // Absolute path to the .xlsx file on the product-service host (legacy)
+  bytes  file_data = 2; // Raw .xlsx file contents; if provided, file_path is ignored
+}
+
+// ImportDatasetResponse reports how many records were imported.
+message ImportDatasetResponse {
+  int32 products_imported = 1; // Number of unique products added/updated
+  int32 invoices_imported = 2; // Number of raw invoice records stored
+  string message = 3;          // Human-readable status summary
+}
+
+// ProductService is the gRPC service for product catalog management.
+service ProductService {
+  // CreateProduct adds a new product to the catalog (admin only).
+  rpc CreateProduct(CreateProductRequest) returns (CreateProductResponse);
+
+  // GetProduct retrieves a single product by its ID.
+  rpc GetProduct(GetProductRequest) returns (GetProductResponse);
+
+  // ListProducts returns a paginated, searchable product list.
+  rpc ListProducts(ListProductsRequest) returns (ListProductsResponse);
+
+  // UpdateProduct modifies an existing product (admin only).
+  rpc UpdateProduct(UpdateProductRequest) returns (UpdateProductResponse);
+
+  // DeleteProduct removes a product from the catalog (admin only).
+  rpc DeleteProduct(DeleteProductRequest) returns (DeleteProductResponse);
+
+  // ImportDataset parses a Kaggle .xlsx file and populates the database (admin only).
+  rpc ImportDataset(ImportDatasetRequest) returns (ImportDatasetResponse);
+}

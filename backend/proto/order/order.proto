@@ -1,0 +1,107 @@
+// order.proto defines the Order Management gRPC service.
+// This service handles creation, retrieval, and status management
+// of customer purchase orders.
+syntax = "proto3";
+
+package order;
+
+// go_package specifies where the generated Go code will be placed
+option go_package = "generic-store/backend/proto/order";
+
+// OrderItem represents a single line item within an order.
+// Fields like stock_code and description are denormalized (copied from
+// the product at time of purchase) so order history remains accurate
+// even if the product catalog changes later.
+message OrderItem {
+  int64 id = 1;           // Unique order-item identifier
+  int64 product_id = 2;   // Reference to the product in the catalog
+  string stock_code = 3;  // Product stock code at time of purchase
+  string description = 4; // Product description at time of purchase
+  int32 quantity = 5;     // Number of units ordered
+  double price = 6;       // Unit price at time of purchase
+}
+
+// Order represents a customer's complete purchase order.
+message Order {
+  int64 id = 1;                  // Unique order identifier
+  int64 user_id = 2;             // ID of the user who placed the order
+  string status = 3;             // Current status: pending, confirmed, shipped, delivered, cancelled
+  double total = 4;              // Total order amount (sum of item prices × quantities)
+  repeated OrderItem items = 5;  // Line items in the order
+  string created_at = 6;         // ISO 8601 timestamp when order was placed
+  string updated_at = 7;         // ISO 8601 timestamp of last status change
+}
+
+// OrderItemInput is used when creating a new order.
+// Only product_id and quantity are needed; price and description
+// are fetched from the product catalog automatically.
+message OrderItemInput {
+  int64 product_id = 1; // Product to order
+  int32 quantity = 2;   // How many units to order
+}
+
+// CreateOrderRequest submits a new order for the given user.
+message CreateOrderRequest {
+  int64 user_id = 1;                 // User placing the order
+  repeated OrderItemInput items = 2; // Items to include in the order
+}
+
+// CreateOrderResponse wraps the newly created order.
+message CreateOrderResponse {
+  Order order = 1; // The created order with calculated totals
+}
+
+// GetOrderRequest retrieves a specific order.
+// user_id is included so the service can verify the requester owns the order.
+message GetOrderRequest {
+  int64 id = 1;      // Order ID to retrieve
+  int64 user_id = 2; // Requesting user's ID (for authorization)
+}
+
+// GetOrderResponse wraps the requested order.
+message GetOrderResponse {
+  Order order = 1; // The requested order with its items
+}
+
+// ListOrdersRequest fetches orders with optional filtering.
+// If user_id is 0, all orders are returned (admin only).
+// If user_id is set, only that user's orders are returned.
+message ListOrdersRequest {
+  int64 user_id = 1; // Filter by user ID (0 = all, admin only)
+  int32 page = 2;    // Page number, starting from 1
+  int32 limit = 3;   // Maximum orders per page
+  string status = 4; // Optional status filter
+}
+
+// ListOrdersResponse contains a page of orders and total count.
+message ListOrdersResponse {
+  repeated Order orders = 1; // Orders on the current page
+  int32 total = 2;           // Total orders matching the filters
+}
+
+// UpdateOrderStatusRequest changes an order's status.
+// Only administrators can update order statuses.
+message UpdateOrderStatusRequest {
+  int64 id = 1;      // Order ID to update
+  string status = 2; // New status value
+}
+
+// UpdateOrderStatusResponse wraps the order after the status change.
+message UpdateOrderStatusResponse {
+  Order order = 1; // The updated order
+}
+
+// OrderService is the gRPC service for order management.
+service OrderService {
+  // CreateOrder places a new order with the specified items.
+  rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse);
+
+  // GetOrder retrieves a specific order by ID.
+  rpc GetOrder(GetOrderRequest) returns (GetOrderResponse);
+
+  // ListOrders returns a paginated list of orders.
+  rpc ListOrders(ListOrdersRequest) returns (ListOrdersResponse);
+
+  // UpdateOrderStatus changes the status of an order (admin only).
+  rpc UpdateOrderStatus(UpdateOrderStatusRequest) returns (UpdateOrderStatusResponse);
+}

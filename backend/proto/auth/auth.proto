@@ -1,0 +1,99 @@
+// auth.proto defines the Authentication and User Management gRPC service.
+// This service handles user registration, login, JWT token validation,
+// and user profile management with role-based access control.
+syntax = "proto3";
+
+package auth;
+
+// go_package specifies where the generated Go code will be placed
+option go_package = "generic-store/backend/proto/auth";
+
+// User represents a registered user account in the system.
+// Each user has a role that determines their access level.
+message User {
+  int64 id = 1;           // Unique auto-incremented user identifier
+  string email = 2;       // User's email address (used for login)
+  string name = 3;        // User's display name
+  string role = 4;        // Access role: "user" (default) or "admin"
+  string created_at = 5;  // ISO 8601 timestamp of account creation
+}
+
+// RegisterRequest carries the data needed to create a new user account.
+message RegisterRequest {
+  string email = 1;    // Email for the new account (must be unique)
+  string password = 2; // Plain-text password (will be bcrypt-hashed server-side)
+  string name = 3;     // Display name for the user
+}
+
+// RegisterResponse returns the newly created user and an auth token.
+message RegisterResponse {
+  User user = 1;    // The created user profile
+  string token = 2; // JWT token for immediate authenticated access
+}
+
+// LoginRequest carries credentials for user authentication.
+message LoginRequest {
+  string email = 1;    // Registered email address
+  string password = 2; // Plain-text password to verify
+}
+
+// LoginResponse returns the authenticated user info and a session token.
+message LoginResponse {
+  User user = 1;    // Authenticated user profile
+  string token = 2; // JWT token valid for 24 hours
+}
+
+// ValidateTokenRequest is sent by other services to verify a JWT token.
+message ValidateTokenRequest {
+  string token = 1; // The JWT token string to validate
+}
+
+// ValidateTokenResponse tells the caller whether the token is valid
+// and returns the encoded user information.
+message ValidateTokenResponse {
+  bool valid = 1;    // True if the token is valid and not expired
+  int64 user_id = 2; // User ID extracted from the token claims
+  string role = 3;   // User role extracted from the token claims
+}
+
+// GetUserRequest retrieves a single user by their unique ID.
+message GetUserRequest {
+  int64 user_id = 1; // ID of the user to look up
+}
+
+// GetUserResponse wraps the found user profile.
+message GetUserResponse {
+  User user = 1; // The requested user (or error if not found)
+}
+
+// ListUsersRequest fetches a paginated list of all users.
+// This endpoint is restricted to administrators only.
+message ListUsersRequest {
+  int32 page = 1;  // Page number, starting from 1
+  int32 limit = 2; // Maximum number of users to return per page
+}
+
+// ListUsersResponse contains a page of users and the total count.
+message ListUsersResponse {
+  repeated User users = 1; // Users on the current page
+  int32 total = 2;         // Total number of registered users
+}
+
+// AuthService is the gRPC service for authentication and user management.
+// It is consumed by the API Gateway and other microservices.
+service AuthService {
+  // Register creates a new user account and returns a JWT token.
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+
+  // Login verifies credentials and returns a JWT token.
+  rpc Login(LoginRequest) returns (LoginResponse);
+
+  // ValidateToken checks whether a JWT token is valid (used internally).
+  rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
+
+  // GetUser retrieves a user profile by ID.
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+
+  // ListUsers returns all users with pagination (admin only).
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+}

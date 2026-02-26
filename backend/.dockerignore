@@ -1,0 +1,9 @@
+# Ignore build artifacts and development files
+bin/
+*.exe
+*.test
+*.out
+.env
+.git/
+.gitignore
+README.md

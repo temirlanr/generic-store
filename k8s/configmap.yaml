@@ -1,0 +1,36 @@
+# =============================================================
+# ConfigMap — shared configuration values for all services
+# These are non-sensitive settings injected as environment vars
+# =============================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: store-config
+  namespace: generic-store
+  labels:
+    app: generic-store
+data:
+  # PostgreSQL connection (host.minikube.internal reaches the host machine)
+  DB_HOST: "host.minikube.internal"
+  DB_PORT: "5432"
+  DB_USER: "postgres"
+
+  # Database names per service
+  AUTH_DB_NAME: "auth_db"
+  PRODUCT_DB_NAME: "product_db"
+  ORDER_DB_NAME: "order_db"
+
+  # gRPC service ports
+  AUTH_SERVICE_PORT: "50051"
+  PRODUCT_SERVICE_PORT: "50052"
+  ORDER_SERVICE_PORT: "50053"
+  RANKING_SERVICE_PORT: "50054"
+
+  # API Gateway port
+  API_GATEWAY_PORT: "8080"
+
+  # Service addresses used by the API Gateway (K8s DNS names)
+  AUTH_SERVICE_ADDR: "auth-service.generic-store.svc.cluster.local:50051"
+  PRODUCT_SERVICE_ADDR: "product-service.generic-store.svc.cluster.local:50052"
+  ORDER_SERVICE_ADDR: "order-service.generic-store.svc.cluster.local:50053"
+  RANKING_SERVICE_ADDR: "ranking-service.generic-store.svc.cluster.local:50054"

@@ -1,0 +1,991 @@
+basePath: /
+definitions:
+  main.AuthResponse:
+    properties:
+      token:
+        example: eyJhbGciOiJIUzI1NiJ9...
+        type: string
+      user:
+        $ref: '#/definitions/main.UserResponse'
+    type: object
+  main.CreateOrderBody:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/main.OrderItemInputDoc'
+        type: array
+    type: object
+  main.CreateProductBody:
+    properties:
+      category:
+        example: General
+        type: string
+      description:
+        example: WHITE HANGING HEART T-LIGHT HOLDER
+        type: string
+      price:
+        example: 2.55
+        type: number
+      quantity:
+        example: 100
+        type: integer
+      stock_code:
+        example: 85123A
+        type: string
+    type: object
+  main.DeleteProductResponse:
+    properties:
+      success:
+        example: true
+        type: boolean
+    type: object
+  main.ErrorResponse:
+    properties:
+      error:
+        example: invalid request
+        type: string
+    type: object
+  main.GetRankingsBody:
+    properties:
+      limit:
+        example: 10
+        type: integer
+      product_ids:
+        example:
+        - 1
+        - 2
+        - 3
+        items:
+          type: integer
+        type: array
+      query:
+        example: lamp
+        type: string
+    type: object
+  main.ImportDatasetResponse:
+    properties:
+      invoices_imported:
+        example: 5000
+        type: integer
+      message:
+        example: Import complete
+        type: string
+      products_imported:
+        example: 500
+        type: integer
+    type: object
+  main.LoginBody:
+    properties:
+      email:
+        example: admin@store.com
+        type: string
+      password:
+        example: admin123
+        type: string
+    type: object
+  main.MeResponse:
+    properties:
+      user:
+        $ref: '#/definitions/main.UserResponse'
+    type: object
+  main.ModelStatusResp:
+    properties:
+      model_id:
+        example: ""
+        type: string
+      model_loaded:
+        example: false
+        type: boolean
+      model_type:
+        example: ""
+        type: string
+      trained_at:
+        example: ""
+        type: string
+    type: object
+  main.OrderItemInputDoc:
+    properties:
+      product_id:
+        example: 1
+        type: integer
+      quantity:
+        example: 2
+        type: integer
+    type: object
+  main.OrderItemResponse:
+    properties:
+      description:
+        example: WHITE HANGING HEART T-LIGHT HOLDER
+        type: string
+      id:
+        example: 1
+        type: integer
+      price:
+        example: 2.55
+        type: number
+      product_id:
+        example: 1
+        type: integer
+      quantity:
+        example: 2
+        type: integer
+      stock_code:
+        example: 85123A
+        type: string
+    type: object
+  main.OrderListResponse:
+    properties:
+      orders:
+        items:
+          $ref: '#/definitions/main.OrderResponse'
+        type: array
+      total:
+        example: 10
+        type: integer
+    type: object
+  main.OrderResponse:
+    properties:
+      created_at:
+        example: "2026-01-01T00:00:00Z"
+        type: string
+      id:
+        example: 1
+        type: integer
+      items:
+        items:
+          $ref: '#/definitions/main.OrderItemResponse'
+        type: array
+      status:
+        example: pending
+        type: string
+      total:
+        example: 5.1
+        type: number
+      updated_at:
+        example: "2026-01-01T00:00:00Z"
+        type: string
+      user_id:
+        example: 1
+        type: integer
+    type: object
+  main.OrderWrapResponse:
+    properties:
+      order:
+        $ref: '#/definitions/main.OrderResponse'
+    type: object
+  main.ProductListResponse:
+    properties:
+      products:
+        items:
+          $ref: '#/definitions/main.ProductResponse'
+        type: array
+      total:
+        example: 500
+        type: integer
+    type: object
+  main.ProductResponse:
+    properties:
+      category:
+        example: General
+        type: string
+      created_at:
+        example: "2026-01-01T00:00:00Z"
+        type: string
+      description:
+        example: WHITE HANGING HEART T-LIGHT HOLDER
+        type: string
+      id:
+        example: 1
+        type: integer
+      price:
+        example: 2.55
+        type: number
+      quantity:
+        example: 100
+        type: integer
+      stock_code:
+        example: 85123A
+        type: string
+      updated_at:
+        example: "2026-01-01T00:00:00Z"
+        type: string
+    type: object
+  main.ProductWrapResponse:
+    properties:
+      product:
+        $ref: '#/definitions/main.ProductResponse'
+    type: object
+  main.RankedProductResponse:
+    properties:
+      product_id:
+        example: 1
+        type: integer
+      score:
+        example: 0.95
+        type: number
+    type: object
+  main.RankingsResponse:
+    properties:
+      products:
+        items:
+          $ref: '#/definitions/main.RankedProductResponse'
+        type: array
+    type: object
+  main.RegisterBody:
+    properties:
+      email:
+        example: user@example.com
+        type: string
+      name:
+        example: John Doe
+        type: string
+      password:
+        example: password123
+        type: string
+    type: object
+  main.TrainModelBody:
+    properties:
+      dataset_path:
+        example: /data/training.csv
+        type: string
+      model_type:
+        enum:
+        - lambdamart
+        - neural
+        - linear
+        example: lambdamart
+        type: string
+    type: object
+  main.TrainModelResp:
+    properties:
+      message:
+        example: Training started
+        type: string
+      model_id:
+        example: model-2026-01
+        type: string
+      success:
+        example: true
+        type: boolean
+    type: object
+  main.UpdateOrderStatusBody:
+    properties:
+      status:
+        description: 'Status must be one of: pending, confirmed, shipped, delivered,
+          cancelled'
+        enum:
+        - pending
+        - confirmed
+        - shipped
+        - delivered
+        - cancelled
+        example: shipped
+        type: string
+    type: object
+  main.UpdateProductBody:
+    properties:
+      category:
+        example: General
+        type: string
+      description:
+        example: WHITE HANGING HEART T-LIGHT HOLDER
+        type: string
+      price:
+        example: 2.95
+        type: number
+      quantity:
+        example: 50
+        type: integer
+      stock_code:
+        example: 85123A
+        type: string
+    type: object
+  main.UserListResponse:
+    properties:
+      total:
+        example: 42
+        type: integer
+      users:
+        items:
+          $ref: '#/definitions/main.UserResponse'
+        type: array
+    type: object
+  main.UserResponse:
+    properties:
+      created_at:
+        example: "2026-01-01T00:00:00Z"
+        type: string
+      email:
+        example: admin@store.com
+        type: string
+      id:
+        example: 1
+        type: integer
+      name:
+        example: Store Admin
+        type: string
+      role:
+        example: admin
+        type: string
+    type: object
+info:
+  contact: {}
+  description: |-
+    Generic Online Store REST API backed by Go gRPC microservices.
+    To test authenticated endpoints: call POST /api/auth/login, copy the token, then click the Authorize button and enter: Bearer <token>
+  title: Generic Store API
+  version: "1.0"
+paths:
+  /api/admin/orders:
+    get:
+      description: Returns a paginated list of all orders across all users. Requires
+        admin role.
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Items per page
+        in: query
+        name: limit
+        type: integer
+      - description: Filter by status
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.OrderListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List all orders (admin)
+      tags:
+      - admin
+  /api/admin/orders/{id}/status:
+    put:
+      consumes:
+      - application/json
+      description: Changes an order's status. Requires admin role.
+      parameters:
+      - description: Order ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: New status
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/main.UpdateOrderStatusBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.OrderWrapResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update order status (admin)
+      tags:
+      - admin
+  /api/admin/products:
+    post:
+      consumes:
+      - application/json
+      description: Adds a new product to the catalog. Requires admin role.
+      parameters:
+      - description: Product details
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/main.CreateProductBody'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/main.ProductWrapResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create product (admin)
+      tags:
+      - admin
+  /api/admin/products/{id}:
+    delete:
+      description: Permanently removes a product from the catalog. Requires admin
+        role.
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.DeleteProductResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete product (admin)
+      tags:
+      - admin
+    put:
+      consumes:
+      - application/json
+      description: Modifies an existing product's fields. Requires admin role.
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Updated product data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/main.UpdateProductBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.ProductWrapResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update product (admin)
+      tags:
+      - admin
+  /api/admin/products/import:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Parses a Kaggle Online Retail .xlsx file and upserts products and
+        invoices. Requires admin role.
+      parameters:
+      - description: Excel dataset file (.xlsx)
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.ImportDatasetResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Import dataset (admin)
+      tags:
+      - admin
+  /api/admin/ranking/status:
+    get:
+      description: Returns information about the currently active Learning-to-Rank
+        model. Requires admin role.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.ModelStatusResp'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get ranking model status (admin)
+      tags:
+      - admin
+  /api/admin/ranking/train:
+    post:
+      consumes:
+      - application/json
+      description: Initiates training of a new Learning-to-Rank model. Placeholder
+        — does not currently train a real model.
+      parameters:
+      - description: Model type and training dataset path
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/main.TrainModelBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.TrainModelResp'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Train ranking model (admin)
+      tags:
+      - admin
+  /api/admin/users:
+    get:
+      description: Returns a paginated list of all registered users. Requires admin
+        role.
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Items per page
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.UserListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List all users (admin)
+      tags:
+      - admin
+  /api/auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticates a user with email and password, returns a JWT token
+      parameters:
+      - description: Login credentials
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/main.LoginBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.AuthResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      summary: Login
+      tags:
+      - auth
+  /api/auth/me:
+    get:
+      description: Returns the profile of the currently authenticated user (from the
+        JWT token)
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.MeResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get current user
+      tags:
+      - auth
+  /api/auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Creates a user account and returns a JWT token for immediate access
+      parameters:
+      - description: Registration details
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/main.RegisterBody'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/main.AuthResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      summary: Register a new account
+      tags:
+      - auth
+  /api/orders:
+    get:
+      description: Returns a paginated list of the authenticated user's orders
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Items per page
+        in: query
+        name: limit
+        type: integer
+      - description: Filter by status (pending, confirmed, shipped, delivered, cancelled)
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.OrderListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List my orders
+      tags:
+      - orders
+    post:
+      consumes:
+      - application/json
+      description: Creates a new order for the authenticated user with the given items
+      parameters:
+      - description: Order items
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/main.CreateOrderBody'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/main.OrderWrapResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Place an order
+      tags:
+      - orders
+  /api/orders/{id}:
+    get:
+      description: Returns a specific order. Users can only access their own orders;
+        admins can access any.
+      parameters:
+      - description: Order ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.OrderWrapResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get order
+      tags:
+      - orders
+  /api/products:
+    get:
+      description: Returns a paginated list of products with optional text search
+        and category filter
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Items per page
+        in: query
+        name: limit
+        type: integer
+      - description: Search in description
+        in: query
+        name: search
+        type: string
+      - description: Filter by category
+        in: query
+        name: category
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.ProductListResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      summary: List products
+      tags:
+      - products
+  /api/products/{id}:
+    get:
+      description: Returns a single product by its numeric ID
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.ProductWrapResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      summary: Get product
+      tags:
+      - products
+  /api/rankings:
+    post:
+      consumes:
+      - application/json
+      description: Re-ranks candidate products by predicted relevance score for a
+        given query and user (placeholder LTR)
+      parameters:
+      - description: Query, candidate product IDs, and limit
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/main.GetRankingsBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.RankingsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get ranked products
+      tags:
+      - ranking
+securityDefinitions:
+  BearerAuth:
+    description: 'JWT bearer token. Format: "Bearer <token>"'
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

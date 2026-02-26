@@ -1,0 +1,109 @@
+# Docker Compose configuration for the Generic Store backend services
+# PostgreSQL is assumed to already be running on the host at localhost:5432.
+# To initialise the databases run: psql -h localhost -U postgres -f migrations/001_init.sql
+# Usage: docker-compose up --build
+
+version: "3.9"
+
+services:
+  # ---------------------------------------------------------------
+  # Auth microservice — handles registration, login, JWT tokens
+  # ---------------------------------------------------------------
+  auth-service:
+    build:
+      context: .
+      dockerfile: services/auth/Dockerfile
+    container_name: generic-store-auth
+    environment:
+      DB_HOST: host.docker.internal   # reach host PostgreSQL from inside container
+      DB_PORT: "5432"
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      AUTH_DB_NAME: auth_db
+      AUTH_SERVICE_PORT: "50051"
+      JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-key-change-me}
+    ports:
+      - "50051:50051"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------
+  # Product microservice — catalog CRUD + Kaggle dataset import
+  # ---------------------------------------------------------------
+  product-service:
+    build:
+      context: .
+      dockerfile: services/product/Dockerfile
+    container_name: generic-store-product
+    environment:
+      DB_HOST: host.docker.internal
+      DB_PORT: "5432"
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      PRODUCT_DB_NAME: product_db
+      PRODUCT_SERVICE_PORT: "50052"
+    ports:
+      - "50052:50052"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------
+  # Order microservice — order creation and status management
+  # ---------------------------------------------------------------
+  order-service:
+    build:
+      context: .
+      dockerfile: services/order/Dockerfile
+    container_name: generic-store-order
+    environment:
+      DB_HOST: host.docker.internal
+      DB_PORT: "5432"
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      ORDER_DB_NAME: order_db
+      ORDER_SERVICE_PORT: "50053"
+    ports:
+      - "50053:50053"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------
+  # Ranking microservice — Learning-to-Rank placeholder (no DB)
+  # ---------------------------------------------------------------
+  ranking-service:
+    build:
+      context: .
+      dockerfile: services/ranking/Dockerfile
+    container_name: generic-store-ranking
+    environment:
+      RANKING_SERVICE_PORT: "50054"
+    ports:
+      - "50054:50054"
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------
+  # API Gateway — HTTP REST → gRPC translation layer
+  # ---------------------------------------------------------------
+  api-gateway:
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    container_name: generic-store-gateway
+    environment:
+      API_GATEWAY_PORT: "8080"
+      AUTH_SERVICE_ADDR: auth-service:50051
+      PRODUCT_SERVICE_ADDR: product-service:50052
+      ORDER_SERVICE_ADDR: order-service:50053
+      RANKING_SERVICE_ADDR: ranking-service:50054
+      JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-key-change-me}
+    ports:
+      - "8080:8080"
+    depends_on:
+      - auth-service
+      - product-service
+      - order-service
+      - ranking-service
+    restart: unless-stopped

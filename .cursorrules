@@ -1,0 +1,41 @@
+# Generic Store — Cursor / Copilot Rules
+# These rules are automatically loaded by AI coding assistants.
+
+# Project context
+# ================
+# This is a Go gRPC microservices online store with a React frontend.
+# Read ARCHITECTURE.md for the full project map.
+# Read AGENTS.md for common tasks and conventions.
+
+# Language & framework specifics
+# ===============================
+# Backend: Go 1.24, gRPC, Gin, database/sql (no ORM), PostgreSQL
+# Frontend: React 18, CRA, Axios, React Router v6
+# Containerization: Docker multi-stage builds, Docker Compose
+# Orchestration: Kubernetes via Minikube
+
+# Code style rules
+# ================
+# - Write comprehensive code comments (learning project)
+# - Go: use google.golang.org/grpc/status for error returns
+# - Go: DSN format "host=... port=... user=... password=... dbname=... sslmode=disable"
+# - Go: getEnv(key, defaultValue) helper for configuration
+# - React: functional components only, hooks-based state
+# - React: API calls through src/services/api.js Axios instance
+# - Always handle errors explicitly, never ignore err returns
+
+# Architecture rules
+# ===================
+# - Each microservice is a separate main package in backend/services/<name>/
+# - Database-per-service: auth_db, product_db, order_db (no cross-service queries)
+# - Proto files in backend/proto/<service>/ are the source of truth for gRPC APIs
+# - API Gateway translates REST ↔ gRPC; individual services never serve HTTP
+# - JWT validated at gateway level; services trust forwarded user_id/role
+# - PostgreSQL runs on the HOST (not in Docker) — use host.docker.internal
+
+# Don'ts
+# ======
+# - Do NOT add PostgreSQL to docker-compose — it already runs on the host
+# - Do NOT use an ORM — raw SQL with database/sql
+# - Do NOT import service packages across services — communicate via gRPC only
+# - Do NOT store secrets in code — use environment variables or K8s secrets

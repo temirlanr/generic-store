@@ -1,0 +1,81 @@
+// ranking.proto defines the Learning-to-Rank (LTR) gRPC service.
+//
+// STATUS: PLACEHOLDER
+// This service is a stub that will be implemented with actual ML models
+// in the future. Currently it returns products in their original order
+// with mock relevance scores.
+//
+// Learning-to-Rank models (e.g., LambdaMART, RankNet) learn to order
+// search results by relevance based on features like user behavior,
+// product attributes, and query characteristics.
+syntax = "proto3";
+
+package ranking;
+
+// go_package specifies where the generated Go code will be placed
+option go_package = "generic-store/backend/proto/ranking";
+
+// RankedProduct pairs a product ID with its predicted relevance score.
+message RankedProduct {
+  int64 product_id = 1; // Product identifier from the catalog
+  double score = 2;     // Relevance score (higher = more relevant)
+}
+
+// GetRankingsRequest asks the ranking service to re-order a set of
+// candidate products by predicted relevance for a given query and user.
+message GetRankingsRequest {
+  string query = 1;                // Search query or browsing context
+  int64 user_id = 2;              // User ID for personalized ranking
+  repeated int64 product_ids = 3; // Candidate product IDs to rank
+  int32 limit = 4;                // Maximum number of ranked results
+}
+
+// GetRankingsResponse returns the products sorted by predicted relevance.
+message GetRankingsResponse {
+  repeated RankedProduct products = 1; // Products ordered by score descending
+}
+
+// TrainModelRequest triggers training of a new ranking model.
+// In the future, this will accept training data and hyperparameters.
+message TrainModelRequest {
+  string model_type = 1;   // Model architecture: "lambdamart", "neural", etc.
+  string dataset_path = 2; // Path to training data (click logs, relevance labels)
+}
+
+// TrainModelResponse reports the result of a training run.
+message TrainModelResponse {
+  bool success = 1;    // Whether training completed successfully
+  string message = 2;  // Status message or error description
+  string model_id = 3; // Unique identifier for the trained model
+}
+
+// ModelStatusRequest checks the current state of the ranking model.
+message ModelStatusRequest {}
+
+// ModelStatusResponse describes the currently loaded ranking model.
+message ModelStatusResponse {
+  bool model_loaded = 1;  // Whether any model is currently active
+  string model_id = 2;    // ID of the active model (empty if none)
+  string model_type = 3;  // Type/architecture of the active model
+  string trained_at = 4;  // When the active model was trained
+}
+
+// RankingService provides Learning-to-Rank capabilities.
+// PLACEHOLDER: Currently returns mock rankings.
+// Future implementation will integrate actual ML models for:
+// - Personalized product search ranking
+// - Recommendation re-ranking
+// - Click-through rate prediction
+service RankingService {
+  // GetRankings re-orders candidate products by predicted relevance.
+  // Currently returns mock scores; will use ML model in the future.
+  rpc GetRankings(GetRankingsRequest) returns (GetRankingsResponse);
+
+  // TrainModel initiates training of a new ranking model (admin only).
+  // Currently a no-op placeholder.
+  rpc TrainModel(TrainModelRequest) returns (TrainModelResponse);
+
+  // GetModelStatus returns information about the active ranking model.
+  // Currently reports that no model is loaded.
+  rpc GetModelStatus(ModelStatusRequest) returns (ModelStatusResponse);
+}
