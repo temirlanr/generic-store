@@ -151,8 +151,9 @@ services:
   frontend:
     build:
       context: ./frontend
-      args:
-        REACT_APP_API_URL: http://localhost:8080
+      # No REACT_APP_API_URL arg — the app defaults to the relative path '/api',
+      # which nginx proxies to http://api-gateway:8080. Passing an absolute
+      # localhost URL here would bypass nginx and lose the /api prefix.
     container_name: generic-store-frontend
     ports:
       - "3000:80"

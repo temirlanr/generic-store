@@ -18,8 +18,11 @@ RUN npm install
 COPY . .
 
 # Build the production React app
-# REACT_APP_API_URL controls the API Gateway base URL at build time
-ARG REACT_APP_API_URL=http://localhost:8080
+# REACT_APP_API_URL controls the API Gateway base URL at build time.
+# Left empty so api.js falls back to the relative path '/api', which
+# nginx proxies to the api-gateway container. Do NOT set this to an
+# absolute localhost URL — that bypasses nginx and loses the /api prefix.
+ARG REACT_APP_API_URL=
 ENV REACT_APP_API_URL=$REACT_APP_API_URL
 
 RUN npm run build
